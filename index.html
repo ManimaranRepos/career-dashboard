@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manimaran S — Career Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1"></script>
+<style>
+:root{
+  --bg-primary:#0f1117; --bg-card:#1a1d29; --bg-header:#151826;
+  --text-primary:#e8eaf0; --text-secondary:#9aa0b4; --border:#2a2e3f;
+  --accent:#7c5cff; --accent2:#22d3ee;
+  --c1:#7c5cff; --c2:#22d3ee; --c3:#4ade80; --c4:#fbbf24; --c5:#f472b6; --c6:#fb7185;
+  --positive:#4ade80; --gap:16px; --radius:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg-primary);color:var(--text-primary);line-height:1.5;}
+.dashboard-container{max-width:1340px;margin:0 auto;padding:24px;}
+.dashboard-header{background:linear-gradient(135deg,#1e1b3a 0%,#151826 60%);border:1px solid var(--border);padding:26px 28px;border-radius:var(--radius);margin-bottom:var(--gap);}
+.dashboard-header h1{font-size:26px;font-weight:700;letter-spacing:-.5px;}
+.dashboard-header .role{color:var(--accent2);font-size:14px;font-weight:600;margin-top:4px;}
+.dashboard-header .contact{color:var(--text-secondary);font-size:13px;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 18px;}
+.dashboard-header .contact a{color:var(--text-secondary);text-decoration:none;}
+.dashboard-header .contact a:hover{color:var(--accent2);}
+.filters{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--border);}
+.filter-group{display:flex;align-items:center;gap:8px;}
+.filter-group label{font-size:12px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.5px;}
+.filter-group select{padding:7px 12px;border:1px solid var(--border);border-radius:8px;background:#0f1117;color:var(--text-primary);font-size:13px;cursor:pointer;}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:var(--gap);margin-bottom:var(--gap);}
+.kpi-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;position:relative;overflow:hidden;}
+.kpi-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);}
+.kpi-label{font-size:12px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;}
+.kpi-value{font-size:30px;font-weight:700;letter-spacing:-1px;}
+.kpi-sub{font-size:12px;color:var(--text-secondary);margin-top:4px;}
+.chart-row{display:grid;grid-template-columns:1.4fr 1fr;gap:var(--gap);margin-bottom:var(--gap);}
+.chart-container{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;}
+.chart-container h3{font-size:14px;font-weight:600;margin-bottom:16px;}
+.chart-wrap{position:relative;height:300px;}
+.chart-wrap.short{height:260px;}
+.section-title{font-size:13px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.6px;margin:6px 0 14px;}
+.table-section{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;overflow-x:auto;margin-bottom:var(--gap);}
+.data-table{width:100%;border-collapse:collapse;font-size:13px;}
+.data-table thead th{text-align:left;padding:11px 12px;border-bottom:1px solid var(--border);color:var(--text-secondary);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;user-select:none;white-space:nowrap;}
+.data-table thead th:hover{color:var(--text-primary);}
+.data-table tbody td{padding:12px;border-bottom:1px solid var(--border);vertical-align:top;}
+.data-table tbody tr:last-child td{border-bottom:none;}
+.data-table tbody tr:hover{background:rgba(124,92,255,.06);}
+.company{font-weight:600;color:var(--text-primary);}
+.tag{display:inline-block;background:rgba(124,92,255,.15);color:#b9a6ff;border:1px solid rgba(124,92,255,.3);padding:2px 9px;border-radius:20px;font-size:11px;margin:2px 4px 2px 0;}
+.tag.dom{background:rgba(34,211,238,.12);color:#7ee8fa;border-color:rgba(34,211,238,.3);}
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--gap);margin-bottom:var(--gap);}
+.proj-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;}
+.proj-card h4{font-size:15px;margin-bottom:6px;}
+.proj-card p{font-size:13px;color:var(--text-secondary);}
+.proj-card .stack{margin-top:10px;}
+.dashboard-footer{color:var(--text-secondary);font-size:12px;text-align:center;padding:14px;}
+.dashboard-footer a{color:var(--accent2);text-decoration:none;}
+@media(max-width:860px){.chart-row{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="dashboard-container">
+  <header class="dashboard-header">
+    <h1>Manimaran S</h1>
+    <div class="role">AI Engineer · LLM Agents &amp; Automation  |  Senior Software Engineer (9+ yrs)</div>
+    <div class="contact">
+      <span>📍 Open to relocation — Dubai, UAE</span>
+      <span>✉ <a href="mailto:smanimarancse@gmail.com">smanimarancse@gmail.com</a></span>
+      <span>📞 +91 9566750210</span>
+      <span>🔗 <a href="https://linkedin.com/in/manimaran24" target="_blank">linkedin.com/in/manimaran24</a></span>
+      <span>🏅 AWS Certified Solutions Architect – Associate</span>
+    </div>
+    <div class="filters">
+      <div class="filter-group">
+        <label for="filter-domain">Domain</label>
+        <select id="filter-domain" onchange="dashboard.applyFilters()">
+          <option value="all">All domains</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filter-skill">Skill category</label>
+        <select id="filter-skill" onchange="dashboard.renderSkillChart()">
+          <option value="all">All categories</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <section class="kpi-row">
+    <div class="kpi-card"><div class="kpi-label">Total Experience</div><div class="kpi-value">9.1<span style="font-size:16px;"> yrs</span></div><div class="kpi-sub">Since Apr 2017</div></div>
+    <div class="kpi-card"><div class="kpi-label">Companies</div><div class="kpi-value" id="kpi-companies">5</div><div class="kpi-sub">incl. TCS, Cognizant, LTIMindtree</div></div>
+    <div class="kpi-card"><div class="kpi-label">AI / Agent Skills</div><div class="kpi-value">13</div><div class="kpi-sub">LangGraph, RAG, MCP, Claude</div></div>
+    <div class="kpi-card"><div class="kpi-label">Flagship Projects</div><div class="kpi-value">3</div><div class="kpi-sub">Production LLM agents</div></div>
+    <div class="kpi-card"><div class="kpi-label">Certifications</div><div class="kpi-value">1</div><div class="kpi-sub">AWS SA Associate + M.E.</div></div>
+  </section>
+
+  <section class="chart-row">
+    <div class="chart-container">
+      <h3>Career Timeline — Tenure by Company</h3>
+      <div class="chart-wrap"><canvas id="timeline-chart"></canvas></div>
+    </div>
+    <div class="chart-container">
+      <h3>Skills by Category</h3>
+      <div class="chart-wrap short"><canvas id="skills-chart"></canvas></div>
+    </div>
+  </section>
+
+  <h2 class="section-title">Flagship Projects</h2>
+  <section class="proj-grid" id="proj-grid"></section>
+
+  <h2 class="section-title">Professional Experience</h2>
+  <section class="table-section">
+    <table class="data-table" id="exp-table"></table>
+  </section>
+
+  <footer class="dashboard-footer">
+    Career dashboard generated from résumé · Data as of <span id="data-date"></span> · <a href="https://credly.com/users/manimaran-s.bd5676fd" target="_blank">Credly profile</a>
+  </footer>
+</div>
+
+<script>
+const COLORS=['#7c5cff','#22d3ee','#4ade80','#fbbf24','#f472b6','#fb7185'];
+
+const EXPERIENCE=[
+  {company:'Movate Technologies',role:'Senior Software Engineer (.NET)',start:'2025-11',end:'Present',months:8,domain:'Healthcare (HIPAA)',
+   highlights:'Integrated Azure OpenAI / Claude enrichment (sentiment, priority scoring) into a HIPAA healthcare ticketing pipeline (TeamDynamix); maintain enterprise healthcare apps on Azure.',
+   stack:['C#','.NET Core','Azure OpenAI','Anthropic Claude','SQL Server','Azure']},
+  {company:'Tata Consultancy Services',role:'Software Developer – .NET Core / Microservices',start:'2023-01',end:'2025-10',months:33,domain:'Insurance / Financial',
+   highlights:'Delivered .NET Core microservices for AIG with Docker, Kubernetes & CI/CD; used GitHub Copilot for secure coding, integrated SonarQube and Splunk.',
+   stack:['.NET Core','Docker','Kubernetes','Azure DevOps','GitLab','SonarQube','Splunk']},
+  {company:'LTIMindtree',role:'Senior Software Engineer – .NET / Cloud',start:'2021-10',end:'2023-01',months:15,domain:'Cloud / Data',
+   highlights:'Built C# / ASP.NET Core APIs over SQL Server; processed large datasets via event-driven AWS MSK (Kafka) pipelines and Azure Databricks.',
+   stack:['C#','ASP.NET Core','SQL Server','AWS MSK','Kafka','Azure Databricks']},
+  {company:'Cognizant',role:'Programmer Analyst – .NET / SQL Server',start:'2019-05',end:'2021-10',months:29,domain:'Contract Lifecycle',
+   highlights:'Led the CLRM Contract Lifecycle Management mail engine end-to-end; administered SQL Server and authored T-SQL.',
+   stack:['.NET','SQL Server','T-SQL']},
+  {company:'Nepeans Technologies',role:'Software Developer – .NET',start:'2017-04',end:'2019-04',months:24,domain:'Web / Services',
+   highlights:'Built web applications and REST / SOAP services using C#, ASP.NET MVC, and SQL Server.',
+   stack:['C#','ASP.NET MVC','SQL Server','REST','SOAP']}
+];
+
+const SKILLS={
+  'AI / Agents':['Anthropic Claude API','Azure OpenAI','Production RAG','Vector search (Qdrant, pgvector)','LangGraph','LangChain','Semantic Kernel','MCP server dev','Tool-use / function-calling','Prompt engineering','Agent guardrails','Human-in-the-loop','Multi-agent workflows'],
+  'Languages':['Python (FastAPI)','C# / .NET Core','JavaScript / TypeScript','Node.js','REST API design'],
+  'Cloud & MLOps':['Azure Container Apps','Azure OpenAI','Azure Service Bus','AWS Lambda','AWS S3 / EC2','AWS Aurora','AWS MSK (Kafka)','Docker','Kubernetes','CI/CD (DevOps/Actions/GitLab)'],
+  'Data & Observability':['PostgreSQL','SQL Server','T-SQL','Snowflake','Prometheus','Grafana','Application Insights','Splunk'],
+  'Practices':['SOLID','Clean architecture','Design patterns','Event-driven','Message queues / Service Bus','BullMQ','HIPAA compliance']
+};
+
+const PROJECTS=[
+  {name:'Hakim — Bilingual Compliance RAG Agent',desc:'Production RAG over regulatory documents with tool-use and prompt engineering for auditable outputs.',stack:['Python','FastAPI','LangGraph','Anthropic Claude','Azure OpenAI','Qdrant']},
+  {name:'empre — Agentic AI Report Platform',desc:'Multi-agent workflow (planner/executor) deployed on Azure Container Apps + Container Registry.',stack:['Node.js','React','PostgreSQL','Redis','BullMQ','Azure']},
+  {name:'MCP Integrations',desc:'Model Context Protocol server integrations connecting Claude to internal tools and data sources.',stack:['MCP','Claude','Tool-use']}
+];
+
+class Dashboard{
+  constructor(){this.charts={};this.init();}
+  init(){
+    document.getElementById('data-date').textContent=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+    // populate filters
+    const dom=document.getElementById('filter-domain');
+    [...new Set(EXPERIENCE.map(e=>e.domain))].forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;dom.appendChild(o);});
+    const sk=document.getElementById('filter-skill');
+    Object.keys(SKILLS).forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;sk.appendChild(o);});
+    this.renderProjects();
+    this.renderTimeline();
+    this.renderSkillChart();
+    this.renderTable(EXPERIENCE);
+  }
+  applyFilters(){
+    const d=document.getElementById('filter-domain').value;
+    const data=d==='all'?EXPERIENCE:EXPERIENCE.filter(e=>e.domain===d);
+    this.renderTable(data);
+    this.renderTimeline(data);
+  }
+  yrs(m){return (m/12).toFixed(1);}
+  renderTimeline(data=EXPERIENCE){
+    const d=[...data].sort((a,b)=>a.start<b.start?-1:1);
+    const ctx=document.getElementById('timeline-chart').getContext('2d');
+    if(this.charts.timeline)this.charts.timeline.destroy();
+    this.charts.timeline=new Chart(ctx,{type:'bar',data:{labels:d.map(e=>e.company),datasets:[{label:'Years',data:d.map(e=>+this.yrs(e.months)),backgroundColor:d.map((_,i)=>COLORS[i%COLORS.length]+'CC'),borderColor:d.map((_,i)=>COLORS[i%COLORS.length]),borderWidth:1,borderRadius:6}]},
+      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+        tooltip:{callbacks:{label:c=>{const e=d[c.dataIndex];return `${e.role} — ${this.yrs(e.months)} yrs (${e.start} → ${e.end})`;}}}},
+        scales:{x:{beginAtZero:true,grid:{color:'#2a2e3f'},ticks:{color:'#9aa0b4',callback:v=>v+'y'}},y:{grid:{display:false},ticks:{color:'#e8eaf0'}}}}});
+  }
+  renderSkillChart(){
+    const sel=document.getElementById('filter-skill').value;
+    const ctx=document.getElementById('skills-chart').getContext('2d');
+    if(this.charts.skills)this.charts.skills.destroy();
+    let labels,data;
+    if(sel==='all'){labels=Object.keys(SKILLS);data=labels.map(c=>SKILLS[c].length);}
+    else{labels=[sel];data=[SKILLS[sel].length];}
+    this.charts.skills=new Chart(ctx,{type:'doughnut',data:{labels,datasets:[{data,backgroundColor:COLORS.map(c=>c+'CC'),borderColor:'#1a1d29',borderWidth:2}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'right',labels:{color:'#9aa0b4',usePointStyle:true,padding:12,font:{size:11}}},
+        tooltip:{callbacks:{label:c=>{const t=c.dataset.data.reduce((a,b)=>a+b,0);return `${c.label}: ${c.parsed} skills (${(c.parsed/t*100).toFixed(0)}%)`;}}}}}});
+  }
+  renderProjects(){
+    document.getElementById('proj-grid').innerHTML=PROJECTS.map(p=>`<div class="proj-card"><h4>${p.name}</h4><p>${p.desc}</p><div class="stack">${p.stack.map(s=>`<span class="tag">${s}</span>`).join('')}</div></div>`).join('');
+  }
+  renderTable(data){
+    const t=document.getElementById('exp-table');
+    let h='<thead><tr><th onclick="dashboard.sort(\'company\')">Company</th><th onclick="dashboard.sort(\'start\')">Period</th><th onclick="dashboard.sort(\'months\')">Tenure</th><th>Domain</th><th>Highlights</th></tr></thead><tbody>';
+    data.forEach(e=>{h+=`<tr><td class="company">${e.company}<br><span style="font-weight:400;color:var(--text-secondary);font-size:12px;">${e.role}</span></td><td style="white-space:nowrap;">${e.start} →<br>${e.end}</td><td>${this.yrs(e.months)} yrs</td><td><span class="tag dom">${e.domain}</span></td><td>${e.highlights}<div class="stack">${e.stack.map(s=>`<span class="tag">${s}</span>`).join('')}</div></td></tr>`;});
+    h+='</tbody>';t.innerHTML=h;this._tableData=data;
+  }
+  sort(field){
+    this._dir=this._sortField===field&&this._dir==='asc'?'desc':'asc';this._sortField=field;
+    const s=[...this._tableData].sort((a,b)=>{let x=a[field],y=b[field];const c=x<y?-1:x>y?1:0;return this._dir==='asc'?c:-c;});
+    this.renderTable(s);
+  }
+}
+const dashboard=new Dashboard();
+</script>
+</body>
+</html>
